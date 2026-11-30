@@ -92,7 +92,7 @@ main{padding:20px var(--pad) 60px}
     catch { app.innerHTML = '<p class="empty">Could not connect. Check your internet and refresh.</p>'; return; }
     if (r.status === 401) { const had = !!key; put(""); key = ""; return gate(had ? "That key didn't work. Use your private leads link, or paste the key below." : "This page is locked. Open it with your private leads link, or paste the key below."); }
     if (r.status === 429) { app.innerHTML = '<p class="empty">Too many wrong tries. Please wait 15 minutes.</p>'; return; }
-    if (r.status === 503) { app.innerHTML = '<p class="empty">The leads page isn\'t switched on yet. Add LEADS_KEY in Netlify, then redeploy.</p>'; return; }
+    if (r.status === 503) { app.innerHTML = '<p class="empty">The leads page isn\'t switched on yet. Add ADMIN_KEY in Netlify, then redeploy.</p>'; return; }
     if (!r.ok) { app.innerHTML = '<p class="empty">Something went wrong. Please refresh.</p>'; return; }
     leads = (await r.json()).leads || [];
     tools.hidden = false; draw();

@@ -1,4 +1,4 @@
-// Numbers for aeva.sg/stats. Open while LEADS_KEY is not set in Netlify; once it is set, it needs the same key as the leads page.
+// Numbers for aeva.sg/stats. Open while ADMIN_KEY is not set in Netlify; once it is set, it needs the same key as the leads page.
 import { getStore } from "@netlify/blobs";
 import { timingSafeEqual, createHash } from "node:crypto";
 
@@ -53,7 +53,7 @@ async function rawDay(store, day) {
 }
 
 export default async (req, context) => {
-  const pw = (process.env.LEADS_KEY || "").trim();
+  const pw = (process.env.ADMIN_KEY || "").trim();
   const given = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (pw && (!given || !same(given, pw))) return json({ error: "auth" }, 401);
 

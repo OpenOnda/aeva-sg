@@ -1,4 +1,4 @@
-// List of chat leads for aeva.sg/leads. Open while LEADS_KEY is not set in Netlify; once it is set, the page needs aeva.sg/leads#key=<LEADS_KEY>.
+// List of chat leads for aeva.sg/leads. Open while ADMIN_KEY is not set in Netlify; once it is set, the page needs aeva.sg/leads#key=<ADMIN_KEY>.
 import { getStore } from "@netlify/blobs";
 import { timingSafeEqual, createHash } from "node:crypto";
 
@@ -7,8 +7,8 @@ const fails = new Map();
 const same = (a, b) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 
 export default async (req, context) => {
-  // No LEADS_KEY set in Netlify = the page is open (no key needed). Add LEADS_KEY to lock it.
-  const pw = (process.env.LEADS_KEY || "").trim();
+  // No ADMIN_KEY set in Netlify = the page is open (no key needed). Add ADMIN_KEY to lock it.
+  const pw = (process.env.ADMIN_KEY || "").trim();
   const ip = context?.ip || "anon", now = Date.now();
   const f = (fails.get(ip) || []).filter((t) => now - t < 15 * 60e3);
   if (f.length >= 8) return json({ error: "locked" }, 429);
