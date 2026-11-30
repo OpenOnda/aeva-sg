@@ -112,8 +112,11 @@ export default async (req, context) => {
       body: JSON.stringify({ model: MODEL, max_tokens: 600, system, messages: msgs })
     });
     if (!r.ok) {
-      console.error("Anthropic API error", r.status, (await r.text()).slice(0, 500));
-      return json({ error: "upstream" }, 502, origin);
+      const raw = (await r.text()).slice(0, 500);
+      console.error("Anthropic API error", r.status, raw);
+      let info = {};
+      try { const e = JSON.parse(raw).error || {}; info = { type: e.type, message: String(e.message || "").slice(0, 200) }; } catch {}
+      return json({ error: "upstream", status: r.status, ...info }, 502, origin);
     }
     const data = await r.json();
     const reply = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
