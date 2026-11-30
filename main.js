@@ -13,8 +13,8 @@ const T = {
         hours: "Mon to Sat, 10am to 7pm", holidays: "Closed on all major public holidays",
         waGeneral: "Hi AEVA, I'd like to find out more...", waAlan: "Hi Alan, I'd like to book a free consultation.",
         homeAria: "AEVA home", waAria: "WhatsApp AEVA", on: "AEVA on", journal: "Journal", waUs: "WhatsApp us",
-        chat: { open: "Ask AEVA", title: "Ask AEVA", sub: "AI assistant · replies in seconds", close: "Close chat",
-          hello: "Hi there, I'm AEVA's assistant. Ask me anything about our carpentry, kids' rooms, renovation timelines or the showroom.",
+        chat: { open: "Chat with Aurora", title: "Aurora", sub: "Customer Care · AI assistant", close: "Close chat",
+          hello: "Hi there, I'm Aurora from AEVA Customer Care. Ask me anything about our carpentry, kids' rooms, renovation timelines or the showroom.",
           ph: "Type your question...", send: "Send", wa: "WhatsApp our team", note: "AI assistant, it can make mistakes. For quotes, talk to our team.",
           chips: ["How long does a BTO renovation take?", "What's your warranty?", "Can you design a kids' room?", "Where is your showroom?"],
           err: "Sorry, I can't answer right now. Please WhatsApp our team at +65 8040 5577 and they'll help you straight away.",
@@ -27,8 +27,8 @@ const T = {
         hours: "周一至周六，上午10点至晚上7点", holidays: "所有主要公共假期休息",
         waGeneral: "你好 AEVA，我想了解更多...", waAlan: "你好 Alan，我想预约免费咨询。",
         homeAria: "AEVA 首页", waAria: "WhatsApp 联系 AEVA", on: "AEVA", journal: "设计札记", waUs: "WhatsApp 联系",
-        chat: { open: "咨询 AEVA", title: "咨询 AEVA", sub: "AI 助手 · 即时回复", close: "关闭对话",
-          hello: "你好，我是 AEVA 的线上助手。关于定制木工、儿童房、装修工期或展厅，都可以问我。",
+        chat: { open: "与 Aurora 聊聊", title: "Aurora", sub: "客户服务 · AI 助手", close: "关闭对话",
+          hello: "你好，我是 AEVA 客户服务的 Aurora。关于定制木工、儿童房、装修工期或展厅，都可以问我。",
           ph: "输入你的问题...", send: "发送", wa: "WhatsApp 联系团队", note: "AI 助手可能会出错。如需报价，请联系我们的团队。",
           chips: ["组屋装修需要多久？", "保修期多长？", "可以设计儿童房吗？", "展厅在哪里？"],
           err: "抱歉，我暂时无法回答。请 WhatsApp +65 8040 5577 联系我们的团队，他们会马上为你服务。",
@@ -187,14 +187,14 @@ const WA_ICON = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 
 
 /* ---------- Smooth scroll ---------- */
 let lenis = null;
-/* ---------- Ask AEVA: AI chat assistant (answers come from /api/chat) ---------- */
+/* ---------- Aurora, AEVA Customer Care: AI chat assistant (answers come from /api/chat) ---------- */
 (function chat() {
   const C = T.chat, KEY = "aeva-chat-" + LANG;
   const store = { get() { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } },
                   set(v) { try { sessionStorage.setItem(KEY, JSON.stringify(v.slice(-30))); } catch {} } };
   let msgs = store.get(), busy = false;
   const waHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(T.waGeneral)}`;
-  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.3A7.5 7.5 0 1 1 20 12.5z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01" stroke-width="2.2"/></svg>';
+  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h.5A2.5 2.5 0 0 1 4 13.5z"/></svg>';
 
   document.body.insertAdjacentHTML("beforeend", `
     <button class="ask-btn" type="button" aria-haspopup="dialog" aria-controls="ask" aria-expanded="false" aria-label="${C.open}">${icon}<span class="ask-tip">${C.open}</span></button>
