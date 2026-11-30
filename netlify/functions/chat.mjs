@@ -2,6 +2,8 @@
 // Needs one environment variable in Netlify: ANTHROPIC_API_KEY
 // Optional: AEVA_BOT_MODEL (defaults to claude-haiku-5-5)
 
+import { getStore } from "@netlify/blobs";
+
 const MODEL = process.env.AEVA_BOT_MODEL || "claude-haiku-5-5";
 const ALLOWED = [/^https:\/\/(www\.)?aeva\.sg$/, /^https:\/\/[a-z0-9-]+\.netlify\.app$/, /^https?:\/\/localhost(:\d+)?$/, /^https?:\/\/127\.0\.0\.1(:\d+)?$/];
 
@@ -71,6 +73,20 @@ function limited(ip) {
   return list.length > max;
 }
 
+// adds this exchange to the visitor's lead record, so the team sees the chat at aeva.sg/leads
+async function saveTranscript(id, question, reply) {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) return;
+  try {
+    const store = getStore({ name: "leads", consistency: "strong" });
+    const lead = await store.get(`lead/${id}`, { type: "json" });
+    if (!lead) return;
+    const at = new Date().toISOString();
+    lead.messages = [...(lead.messages || []), { role: "user", content: question, at }, { role: "assistant", content: reply, at }].slice(-200);
+    lead.updated = at;
+    await store.setJSON(`lead/${id}`, lead);
+  } catch (e) { console.error("Transcript save failed", e); }
+}
+
 const json = (obj, status = 200, origin = "") =>
   new Response(JSON.stringify(obj), {
     status,
@@ -121,6 +137,7 @@ export default async (req, context) => {
     const data = await r.json();
     const reply = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
     if (!reply) return json({ error: "empty" }, 502, origin);
+    await saveTranscript(body?.leadId, msgs[msgs.length - 1].content, reply);
     return json({ reply }, 200, origin);
   } catch (e) {
     console.error("Chat function failed", e);

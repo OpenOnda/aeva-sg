@@ -3,5 +3,6 @@ Allow: /
 Disallow: /tools/
 Disallow: /journal/
 Disallow: /netlify/
+Disallow: /leads
 
 Sitemap: https://aeva.sg/sitemap.xml

@@ -21,7 +21,13 @@ const T = {
           busy: "You've sent a lot of messages, please wait a few minutes. Or WhatsApp our team at +65 8040 5577.",
           reset: "New chat",
           human: "Of course. Tap below to WhatsApp our team, a real person will reply you there.", waBtn: "WhatsApp our team",
-          waHuman: "Hi AEVA, I was chatting with Aurora on your website and I'd like to speak with someone." } },
+          waHuman: "Hi AEVA, I was chatting with Aurora on your website and I'd like to speak with someone.",
+          intro: "Before we start, please tell us a little about you, so our team can follow up if you need them.",
+          fName: "Name", fEmail: "Email", fWa: "WhatsApp number", optional: "optional",
+          consent: "I agree to AEVA keeping this chat and contacting me about my enquiry.",
+          start: "Start chat", fErr: "Please check your name and email.", fWaErr: "Please check your WhatsApp number.",
+          fFail: "Sorry, something went wrong. Please try again, or WhatsApp us at +65 8040 5577.",
+          helloName: "Hi {n}, I'm Aurora from AEVA Customer Care. Ask me anything about our carpentry, kids' rooms, renovation timelines or the showroom." } },
   zh: { home: "首页", about: "关于我们", services: "服务", designs: "设计", contact: "联系我们",
         menu: "菜单", close: "关闭", visit: "参观展厅", view: "查看", loader: "匠心手作",
         gotHome: "心中有理想的家？", startConv: "开始对话", explore: "浏览", contactH: "联系",
@@ -37,7 +43,13 @@ const T = {
           busy: "消息有点多，请稍等几分钟。或 WhatsApp +65 8040 5577 联系我们的团队。",
           reset: "新对话",
           human: "没问题。点击下方按钮 WhatsApp 我们的团队，会有真人为你服务。", waBtn: "WhatsApp 联系团队",
-          waHuman: "你好 AEVA，我刚在网站上和 Aurora 聊天，想和你们的团队沟通。" } }
+          waHuman: "你好 AEVA，我刚在网站上和 Aurora 聊天，想和你们的团队沟通。",
+          intro: "开始之前，请留下你的基本资料，方便我们的团队在需要时跟进。",
+          fName: "姓名", fEmail: "电邮", fWa: "WhatsApp 号码", optional: "选填",
+          consent: "我同意 AEVA 保存此对话，并就我的咨询与我联系。",
+          start: "开始对话", fErr: "请检查你的姓名和电邮。", fWaErr: "请检查你的 WhatsApp 号码。",
+          fFail: "抱歉，出了点问题。请再试一次，或 WhatsApp +65 8040 5577 联系我们。",
+          helloName: "你好 {n}，我是 AEVA 客户服务的 Aurora。关于定制木工、儿童房、装修工期或展厅，都可以问我。" } }
 }[LANG];
 
 const SITE = {
@@ -197,6 +209,9 @@ let lenis = null;
   const store = { get() { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } },
                   set(v) { try { sessionStorage.setItem(KEY, JSON.stringify(v.slice(-30))); } catch {} } };
   let msgs = store.get(), busy = false;
+  const leadStore = { get() { try { return JSON.parse(localStorage.getItem("aeva-lead") || "null"); } catch { return null; } },
+                      set(v) { try { localStorage.setItem("aeva-lead", JSON.stringify(v)); } catch {} } };
+  let lead = leadStore.get();
   const waHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(T.waGeneral)}`;
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h.5A2.5 2.5 0 0 1 4 13.5z"/></svg>';
 
@@ -211,6 +226,16 @@ let lenis = null;
         </div>
       </header>
       <div class="ask-log" data-lenis-prevent aria-live="polite"></div>
+      <form class="ask-lead" novalidate data-lenis-prevent>
+        <p>${C.intro}</p>
+        <label><span>${C.fName}</span><input name="name" autocomplete="name" maxlength="80" required></label>
+        <label><span>${C.fEmail}</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <label><span>${C.fWa} <em>(${C.optional})</em></span><input name="whatsapp" type="tel" autocomplete="tel" maxlength="30" placeholder="+65"></label>
+        <label class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="ask-consent"><input type="checkbox" name="consent" required><span>${C.consent}</span></label>
+        <p class="ask-lead-err" role="alert"></p>
+        <button type="submit" class="btn solid">${C.start}</button>
+      </form>
       <div class="ask-chips"></div>
       <form class="ask-form">
         <textarea rows="1" maxlength="1500" placeholder="${C.ph}" aria-label="${C.ph}"></textarea>
@@ -245,8 +270,10 @@ let lenis = null;
     log.scrollTop = log.scrollHeight;
   };
   const render = () => {
+    box.classList.toggle("need-lead", !lead);
     log.innerHTML = "";
-    bubble("bot", C.hello);
+    if (!lead) { chips.innerHTML = ""; return; }
+    bubble("bot", lead.name ? C.helloName.replace("{n}", escH(lead.name)) : C.hello);
     msgs.forEach((m) => bubble(m.role === "user" ? "user" : "bot", m.content));
     chips.innerHTML = msgs.length ? "" : C.chips.map((c) => `<button type="button">${escH(c)}</button>`).join("");
   };
@@ -256,7 +283,7 @@ let lenis = null;
     document.documentElement.classList.toggle("ask-on", on);
     box.setAttribute("aria-hidden", String(!on));
     btn.setAttribute("aria-expanded", String(on));
-    if (on) { render(); if (fine) setTimeout(() => ta.focus(), 250); lenis && matchMedia("(max-width:600px)").matches && lenis.stop(); }
+    if (on) { render(); if (fine) setTimeout(() => (lead ? ta : $(".ask-lead input", box)).focus(), 250); lenis && matchMedia("(max-width:600px)").matches && lenis.stop(); }
     else { lenis && lenis.start(); btn.focus({ preventScroll: true }); }
   };
 
@@ -278,7 +305,7 @@ let lenis = null;
     let reply = "", failed = false;
     try {
       const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: msgs, lang: LANG, page: location.pathname }) });
+        body: JSON.stringify({ messages: msgs, lang: LANG, page: location.pathname, leadId: lead && lead.id }) });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.reply) reply = d.reply;
       else { failed = true; reply = r.status === 429 ? C.busy : C.err; }
@@ -288,6 +315,26 @@ let lenis = null;
     else { msgs.push({ role: "assistant", content: reply }); store.set(msgs); bubble("bot", reply); }
     busy = false; form.classList.remove("busy");
   }
+
+  const lf = $(".ask-lead", box), lerr = $(".ask-lead-err", lf);
+  lf.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(lf));
+    const wa = (d.whatsapp || "").trim();
+    if ((d.name || "").trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || "").trim())) { lerr.textContent = C.fErr; return; }
+    if (wa && !/^[+\d][\d\s()-]{6,}$/.test(wa)) { lerr.textContent = C.fWaErr; return; }
+    if (!d.consent) { lerr.textContent = C.consent; return; }
+    lerr.textContent = ""; lf.classList.add("busy");
+    try {
+      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: d.name, email: d.email, whatsapp: wa, website: d.website, consent: true, lang: LANG, page: location.pathname }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.id) throw new Error(j.error || "fail");
+      lead = { id: j.id, name: d.name.trim() }; leadStore.set(lead);
+      msgs = []; store.set(msgs); render(); ta.focus();
+    } catch (err) { lerr.textContent = /name|email/.test(err.message) ? C.fErr : err.message === "whatsapp" ? C.fWaErr : C.fFail; }
+    lf.classList.remove("busy");
+  });
 
   btn.addEventListener("click", () => setOpen(!box.classList.contains("open")));
   $(".ask-x", box).addEventListener("click", () => setOpen(false));

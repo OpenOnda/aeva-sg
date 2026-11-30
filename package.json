@@ -1,0 +1,8 @@
+{
+  "name": "aeva-sg",
+  "private": true,
+  "description": "AEVA.sg static site. The only dependency is for the chat leads store (Netlify Blobs).",
+  "dependencies": {
+    "@netlify/blobs": "8.2.0"
+  }
+}
