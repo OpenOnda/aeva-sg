@@ -19,7 +19,9 @@ const T = {
           chips: ["How long does a BTO renovation take?", "What's your warranty?", "Can you design a kids' room?", "Where is your showroom?"],
           err: "Sorry, I can't answer right now. Please WhatsApp our team at +65 8040 5577 and they'll help you straight away.",
           busy: "You've sent a lot of messages, please wait a few minutes. Or WhatsApp our team at +65 8040 5577.",
-          reset: "New chat" } },
+          reset: "New chat",
+          human: "Of course. Tap below to WhatsApp our team, a real person will reply you there.", waBtn: "WhatsApp our team",
+          waHuman: "Hi AEVA, I was chatting with Aurora on your website and I'd like to speak with someone." } },
   zh: { home: "首页", about: "关于我们", services: "服务", designs: "设计", contact: "联系我们",
         menu: "菜单", close: "关闭", visit: "参观展厅", view: "查看", loader: "匠心手作",
         gotHome: "心中有理想的家？", startConv: "开始对话", explore: "浏览", contactH: "联系",
@@ -33,7 +35,9 @@ const T = {
           chips: ["组屋装修需要多久？", "保修期多长？", "可以设计儿童房吗？", "展厅在哪里？"],
           err: "抱歉，我暂时无法回答。请 WhatsApp +65 8040 5577 联系我们的团队，他们会马上为你服务。",
           busy: "消息有点多，请稍等几分钟。或 WhatsApp +65 8040 5577 联系我们的团队。",
-          reset: "新对话" } }
+          reset: "新对话",
+          human: "没问题。点击下方按钮 WhatsApp 我们的团队，会有真人为你服务。", waBtn: "WhatsApp 联系团队",
+          waHuman: "你好 AEVA，我刚在网站上和 Aurora 聊天，想和你们的团队沟通。" } }
 }[LANG];
 
 const SITE = {
@@ -226,12 +230,15 @@ let lenis = null;
       .replace(/(^|[\s(])((?:www\.)?aeva\.sg\/[\w./-]*\w)/g, (m, a, u) => `${a}<a href="https://${u.replace(/^www\./, "")}">${u}</a>`)
       .replace(/\+65\s?8040\s?5577/g, `<a href="${waHref}" target="_blank" rel="noopener">+65 8040 5577</a>`)
       .replace(/inquiries@aeva\.sg/g, '<a href="mailto:inquiries@aeva.sg">inquiries@aeva.sg</a>');
-    return h.split(/\n{2,}/).map((p) => {
+    const handoff = /\[WHATSAPP\]/i.test(h);
+    h = h.replace(/\s*\[WHATSAPP\]\s*/gi, "\n").trim();
+    const btnH = handoff ? `<a class="msg-wa" href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(C.waHuman)}" target="_blank" rel="noopener">${WA_ICON}<span>${C.waBtn}</span></a>` : "";
+    return (h ? h.split(/\n{2,}/) : []).map((p) => {
       const lines = p.split("\n");
       if (lines.every((l) => /^\s*([-•*]|\d+[.)])\s+/.test(l)))
         return "<ul>" + lines.map((l) => `<li>${l.replace(/^\s*([-•*]|\d+[.)])\s+/, "")}</li>`).join("") + "</ul>";
       return `<p>${lines.join("<br>")}</p>`;
-    }).join("");
+    }).join("") + btnH;
   };
   const bubble = (role, text, extra = "") => {
     log.insertAdjacentHTML("beforeend", `<div class="msg ${role} ${extra}">${role === "user" ? `<p>${escH(text).replace(/\n/g, "<br>")}</p>` : fmt(text)}</div>`);
@@ -260,6 +267,12 @@ let lenis = null;
     chips.innerHTML = "";
     msgs.push({ role: "user", content: text }); store.set(msgs);
     bubble("user", text);
+    if (/\b(human|real person|real people|live (agent|person|chat)|human agent|someone (real|from)|talk to (someone|a person|alan)|speak (to|with) (someone|a person|a human|alan|your team|the team)|customer service officer)\b|真人|人工|客服人员|找人|联系人员/i.test(text)) {
+      const r = C.human + "\n[WHATSAPP]";
+      msgs.push({ role: "assistant", content: r }); store.set(msgs);
+      setTimeout(() => { bubble("bot", r); busy = false; form.classList.remove("busy"); }, 350);
+      return;
+    }
     log.insertAdjacentHTML("beforeend", '<div class="msg bot typing"><i></i><i></i><i></i></div>');
     log.scrollTop = log.scrollHeight;
     let reply = "", failed = false;
