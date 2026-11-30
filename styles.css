@@ -638,8 +638,8 @@ html[lang^="zh"] .post-body{line-height:2}
 .ask-form button svg{width:18px;height:18px}
 .ask-form button:hover{background:var(--gold)}
 .ask-form.busy button{opacity:.4;pointer-events:none}
-.ask-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px 14px;font-size:.66rem;line-height:1.4;color:var(--muted)}
-.ask-foot a{flex:none;color:var(--gold);letter-spacing:.06em}
+.ask-foot{display:flex;justify-content:center;align-items:center;padding:10px 20px 14px;font-size:.74rem;line-height:1.4;color:var(--muted)}
+.ask-foot a{color:var(--gold);letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 @media(max-width:600px){
   .ask-btn{right:20px;bottom:20px}
   .ask-tip{display:none}

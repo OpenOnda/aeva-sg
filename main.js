@@ -15,7 +15,7 @@ const T = {
         homeAria: "AEVA home", waAria: "WhatsApp AEVA", on: "AEVA on", journal: "Articles", waUs: "WhatsApp us",
         chat: { open: "Chat with Aurora", title: "Aurora", sub: "Customer Care Bot", close: "Close chat",
           hello: "Hi there, I'm Aurora from AEVA Customer Care. Ask me anything about our carpentry, kids' rooms, renovation timelines or the showroom.",
-          ph: "Type your question...", send: "Send", wa: "WhatsApp our team", note: "Answers may not always be exact. For quotes, talk to our team.",
+          ph: "Type your question...", send: "Send", wa: "WhatsApp our team", note: "For quotes,",
           chips: ["How long does a BTO renovation take?", "What's your warranty?", "Can you design a kids' room?", "Where is your showroom?"],
           err: "Sorry, I can't answer right now. Please WhatsApp our team at +65 8040 5577 and they'll help you straight away.",
           busy: "You've sent a lot of messages, please wait a few minutes. Or WhatsApp our team at +65 8040 5577.",
@@ -37,7 +37,7 @@ const T = {
         homeAria: "AEVA 首页", waAria: "WhatsApp 联系 AEVA", on: "AEVA", journal: "文章", waUs: "WhatsApp 联系",
         chat: { open: "与 Aurora 聊聊", title: "Aurora", sub: "客户服务机器人", close: "关闭对话",
           hello: "你好，我是 AEVA 客户服务的 Aurora。关于定制木工、儿童房、装修工期或展厅，都可以问我。",
-          ph: "输入你的问题...", send: "发送", wa: "WhatsApp 联系团队", note: "回答仅供参考。如需报价，请联系我们的团队。",
+          ph: "输入你的问题...", send: "发送", wa: "WhatsApp 联系团队", note: "如需报价，",
           chips: ["组屋装修需要多久？", "保修期多长？", "可以设计儿童房吗？", "展厅在哪里？"],
           err: "抱歉，我暂时无法回答。请 WhatsApp +65 8040 5577 联系我们的团队，他们会马上为你服务。",
           busy: "消息有点多，请稍等几分钟。或 WhatsApp +65 8040 5577 联系我们的团队。",
@@ -269,7 +269,7 @@ let lenis = null;
         <textarea rows="1" maxlength="1500" placeholder="${C.ph}" aria-label="${C.ph}"></textarea>
         <button type="submit" aria-label="${C.send}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       </form>
-      <div class="ask-foot"><span>${C.note}</span><a href="${waHref}" target="_blank" rel="noopener">${C.wa}</a></div>
+      <div class="ask-foot"><span>${C.note} <a href="${waHref}" target="_blank" rel="noopener">${C.wa}</a></span></div>
     </section>`);
 
   const btn = $(".ask-btn"), box = $("#ask"), log = $(".ask-log", box), chips = $(".ask-chips", box),
