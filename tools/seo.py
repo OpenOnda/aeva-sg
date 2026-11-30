@@ -297,5 +297,5 @@ for page in sitemap:
     <xhtml:link rel="alternate" hreflang="x-default" href="{url('en', page)}"/>{imgs if lang == 'en' else ''}
   </url>""")
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "\n".join(out) + "\n</urlset>\n")
-open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /journal/\nDisallow: /netlify/\nDisallow: /leads\n\nSitemap: {DOMAIN}/sitemap.xml\n")
+open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /journal/\nDisallow: /netlify/\nDisallow: /leads\nDisallow: /stats\n\nSitemap: {DOMAIN}/sitemap.xml\n")
 print(f"SEO built: {len(seen)} pages x 2 languages in sitemap")

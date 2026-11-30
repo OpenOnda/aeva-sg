@@ -2,7 +2,7 @@
 title: Your article title goes here
 date: 2026-12-01
 category: Guides
-summary: One or two sentences about the article. This shows on the Journal page and in Google results.
+summary: One or two sentences about the article. This shows on the Articles page and in Google results.
 cover: images/journal/your-cover-photo.jpg
 author: AEVA
 ---

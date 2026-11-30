@@ -19,21 +19,21 @@ WA = "6580405577"
 esc = lambda s: html.escape(str(s), quote=True)
 
 UI = {
- "en": dict(journal="Journal", all="All stories", read="min read", home="Home",
+ "en": dict(journal="Articles", all="All articles", read="min read", home="Home",
             h1='Notes on home, <em>craft</em> and family.',
             lead="Ideas, guides and stories from our studio and workshop, for families planning a home that lasts.",
             empty="Our first stories are being written.", empty2="Check back soon, or come and talk to us at the showroom.",
-            more="More from the Journal", cta='Got a home <em>in mind?</em>', ctabtn="Book a free consultation",
-            title="Journal | Interior Design Ideas & Guides | AEVA Singapore",
+            more="More articles", cta='Got a home <em>in mind?</em>', ctabtn="Book a free consultation",
+            title="Articles | Interior Design Ideas & Renovation Guides | AEVA Singapore",
             desc="Interior design ideas, renovation guides and carpentry stories from AEVA, a Singapore studio that designs and builds warm homes for families.",
             months=["January","February","March","April","May","June","July","August","September","October","November","December"],
             wa="Hi AEVA, I just read your article \"{t}\" and I'd like to find out more..."),
- "zh": dict(journal="设计札记", all="全部文章", read="分钟阅读", home="首页",
+ "zh": dict(journal="文章", all="全部文章", read="分钟阅读", home="首页",
             h1='关于家、<em>手艺</em>与家人的札记。',
             lead="来自我们设计室与木工坊的灵感、指南与故事，献给正在规划一个长久之家的家庭。",
             empty="我们的第一批文章正在撰写中。", empty2="敬请期待，或欢迎来展厅与我们聊聊。",
             more="更多文章", cta='心中有<em>理想的家？</em>', ctabtn="预约免费咨询",
-            title="设计札记 | 室内设计灵感与装修指南 | AEVA 新加坡",
+            title="文章 | 室内设计灵感与装修指南 | AEVA 新加坡",
             desc="AEVA 分享室内设计灵感、装修指南与木工故事。我们是一家为家庭设计并打造温暖居所的新加坡工作室。",
             months=None,
             wa="你好 AEVA，我刚读了你们的文章「{t}」，想了解更多..."),
@@ -248,7 +248,7 @@ def build():
                    "publisher": {"@type": "Organization", "name": "AEVA", "logo": {"@type": "ImageObject", "url": DOMAIN + "/images/logo.svg"}},
                    "mainEntityOfPage": page_url(lang, page)},
                   crumbs([(u["home"], page_url(lang, "index.html")), (u["journal"], page_url(lang, "journal.html")), (a["title"], page_url(lang, page))])]
-            title = f"{a['title']} | AEVA Journal" if lang == "en" else f"{a['title']} | AEVA 设计札记"
+            title = f"{a['title']} | AEVA Articles" if lang == "en" else f"{a['title']} | AEVA 文章"
             open(base + page, "w", encoding="utf-8").write(
                 shell(lang, page, title, a["summary"] or a["title"], body, img, ld, alt, og_type="article"))
             made.append((lang, page, alt, a["date"]))

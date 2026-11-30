@@ -12,7 +12,7 @@ const T = {
         showroom: "Showroom", follow: "Follow", switchTo: "中文", switchLabel: "切换到中文",
         hours: "Mon to Sat, 10am to 7pm", holidays: "Closed on all major public holidays",
         waGeneral: "Hi AEVA, I'd like to find out more...", waAlan: "Hi Alan, I'd like to book a free consultation.",
-        homeAria: "AEVA home", waAria: "WhatsApp AEVA", on: "AEVA on", journal: "Journal", waUs: "WhatsApp us",
+        homeAria: "AEVA home", waAria: "WhatsApp AEVA", on: "AEVA on", journal: "Articles", waUs: "WhatsApp us",
         chat: { open: "Chat with Aurora", title: "Aurora", sub: "Customer Care Bot", close: "Close chat",
           hello: "Hi there, I'm Aurora from AEVA Customer Care. Ask me anything about our carpentry, kids' rooms, renovation timelines or the showroom.",
           ph: "Type your question...", send: "Send", wa: "WhatsApp our team", note: "Answers may not always be exact. For quotes, talk to our team.",
@@ -34,7 +34,7 @@ const T = {
         showroom: "展厅", follow: "关注我们", switchTo: "EN", switchLabel: "Switch to English",
         hours: "周一至周六，上午10点至晚上7点", holidays: "所有主要公共假期休息",
         waGeneral: "你好 AEVA，我想了解更多...", waAlan: "你好 Alan，我想预约免费咨询。",
-        homeAria: "AEVA 首页", waAria: "WhatsApp 联系 AEVA", on: "AEVA", journal: "设计札记", waUs: "WhatsApp 联系",
+        homeAria: "AEVA 首页", waAria: "WhatsApp 联系 AEVA", on: "AEVA", journal: "文章", waUs: "WhatsApp 联系",
         chat: { open: "与 Aurora 聊聊", title: "Aurora", sub: "客户服务机器人", close: "关闭对话",
           hello: "你好，我是 AEVA 客户服务的 Aurora。关于定制木工、儿童房、装修工期或展厅，都可以问我。",
           ph: "输入你的问题...", send: "发送", wa: "WhatsApp 联系团队", note: "回答仅供参考。如需报价，请联系我们的团队。",
@@ -201,6 +201,34 @@ const WA_ICON = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 
   });
 })();
 
+/* ---------- In-house visitor stats (no cookies, no third parties). Results at aeva.sg/stats ---------- */
+const track = (() => {
+  const live = /^(www\.)?aeva\.sg$|\.netlify\.app$/.test(location.hostname);
+  const bot = navigator.webdriver || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent);
+  let optOut = false; try { optOut = localStorage.getItem("aeva-no-stats") === "1"; } catch {}
+  if (/[?&]nostats=1/.test(location.search)) { try { localStorage.setItem("aeva-no-stats", "1"); } catch {} optOut = true; }
+  if (/[?&]nostats=0/.test(location.search)) { try { localStorage.removeItem("aeva-no-stats"); } catch {} optOut = false; }
+  const send = (type, extra = {}) => {
+    if (!live || bot || optOut) return;
+    const body = JSON.stringify({ type, path: location.pathname, lang: LANG, w: innerWidth, ...extra });
+    try { navigator.sendBeacon ? navigator.sendBeacon("/api/track", body) : fetch("/api/track", { method: "POST", body, keepalive: true }); } catch {}
+  };
+  // where the visit came from: counted once, on the first page of the visit
+  let entry = false, ref = "", utm = "";
+  try {
+    if (!sessionStorage.getItem("aeva-visit")) {
+      sessionStorage.setItem("aeva-visit", "1"); entry = true;
+      const q = new URLSearchParams(location.search);
+      utm = q.get("utm_source") || q.get("ref") || (q.get("fbclid") ? "facebook" : q.get("gclid") ? "google" : "");
+      const r = document.referrer ? new URL(document.referrer).hostname : "";
+      ref = r && !/(^|\.)aeva\.sg$/.test(r) ? r : "";
+    }
+  } catch {}
+  send("view", { entry, ref, utm });
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href*="wa.me/"]'); if (a) send("wa"); }, true);
+  return send;
+})();
+
 /* ---------- Smooth scroll ---------- */
 let lenis = null;
 /* ---------- Aurora, AEVA Customer Care Bot (answers come from /api/chat) ---------- */
@@ -283,7 +311,7 @@ let lenis = null;
     document.documentElement.classList.toggle("ask-on", on);
     box.setAttribute("aria-hidden", String(!on));
     btn.setAttribute("aria-expanded", String(on));
-    if (on) { render(); if (fine) setTimeout(() => (lead ? ta : $(".ask-lead input", box)).focus(), 250); lenis && matchMedia("(max-width:600px)").matches && lenis.stop(); }
+    if (on) { if (!box.dataset.tracked) { box.dataset.tracked = "1"; track("chat"); } render(); if (fine) setTimeout(() => (lead ? ta : $(".ask-lead input", box)).focus(), 250); lenis && matchMedia("(max-width:600px)").matches && lenis.stop(); }
     else { lenis && lenis.start(); btn.focus({ preventScroll: true }); }
   };
 
@@ -330,7 +358,7 @@ let lenis = null;
         body: JSON.stringify({ name: d.name, email: d.email, whatsapp: wa, website: d.website, consent: true, lang: LANG, page: location.pathname }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.id) throw new Error(j.error || "fail");
-      lead = { id: j.id, name: d.name.trim() }; leadStore.set(lead);
+      lead = { id: j.id, name: d.name.trim() }; leadStore.set(lead); track("lead");
       msgs = []; store.set(msgs); render(); ta.focus();
     } catch (err) { lerr.textContent = /name|email/.test(err.message) ? C.fErr : err.message === "whatsapp" ? C.fWaErr : C.fFail; }
     lf.classList.remove("busy");
