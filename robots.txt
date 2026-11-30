@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /tools/
+Disallow: /journal/
+Disallow: /netlify/
 
 Sitemap: https://aeva.sg/sitemap.xml

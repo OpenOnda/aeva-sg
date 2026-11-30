@@ -12,14 +12,28 @@ const T = {
         showroom: "Showroom", follow: "Follow", switchTo: "中文", switchLabel: "切换到中文",
         hours: "Mon to Sat, 10am to 7pm", holidays: "Closed on all major public holidays",
         waGeneral: "Hi AEVA, I'd like to find out more...", waAlan: "Hi Alan, I'd like to book a free consultation.",
-        homeAria: "AEVA home", waAria: "WhatsApp AEVA", on: "AEVA on" },
+        homeAria: "AEVA home", waAria: "WhatsApp AEVA", on: "AEVA on", journal: "Journal", waUs: "WhatsApp us",
+        chat: { open: "Ask AEVA", title: "Ask AEVA", sub: "AI assistant · replies in seconds", close: "Close chat",
+          hello: "Hi there, I'm AEVA's assistant. Ask me anything about our carpentry, kids' rooms, renovation timelines or the showroom.",
+          ph: "Type your question...", send: "Send", wa: "WhatsApp our team", note: "AI assistant, it can make mistakes. For quotes, talk to our team.",
+          chips: ["How long does a BTO renovation take?", "What's your warranty?", "Can you design a kids' room?", "Where is your showroom?"],
+          err: "Sorry, I can't answer right now. Please WhatsApp our team at +65 8040 5577 and they'll help you straight away.",
+          busy: "You've sent a lot of messages, please wait a few minutes. Or WhatsApp our team at +65 8040 5577.",
+          reset: "New chat" } },
   zh: { home: "首页", about: "关于我们", services: "服务", designs: "设计", contact: "联系我们",
         menu: "菜单", close: "关闭", visit: "参观展厅", view: "查看", loader: "匠心手作",
         gotHome: "心中有理想的家？", startConv: "开始对话", explore: "浏览", contactH: "联系",
         showroom: "展厅", follow: "关注我们", switchTo: "EN", switchLabel: "Switch to English",
         hours: "周一至周六，上午10点至晚上7点", holidays: "所有主要公共假期休息",
         waGeneral: "你好 AEVA，我想了解更多...", waAlan: "你好 Alan，我想预约免费咨询。",
-        homeAria: "AEVA 首页", waAria: "WhatsApp 联系 AEVA", on: "AEVA" }
+        homeAria: "AEVA 首页", waAria: "WhatsApp 联系 AEVA", on: "AEVA", journal: "设计札记", waUs: "WhatsApp 联系",
+        chat: { open: "咨询 AEVA", title: "咨询 AEVA", sub: "AI 助手 · 即时回复", close: "关闭对话",
+          hello: "你好，我是 AEVA 的线上助手。关于定制木工、儿童房、装修工期或展厅，都可以问我。",
+          ph: "输入你的问题...", send: "发送", wa: "WhatsApp 联系团队", note: "AI 助手可能会出错。如需报价，请联系我们的团队。",
+          chips: ["组屋装修需要多久？", "保修期多长？", "可以设计儿童房吗？", "展厅在哪里？"],
+          err: "抱歉，我暂时无法回答。请 WhatsApp +65 8040 5577 联系我们的团队，他们会马上为你服务。",
+          busy: "消息有点多，请稍等几分钟。或 WhatsApp +65 8040 5577 联系我们的团队。",
+          reset: "新对话" } }
 }[LANG];
 
 const SITE = {
@@ -45,6 +59,7 @@ const NAV = [
   ["about.html", T.about, BASE + "images/about-workshop.jpg"],
   ["services.html", T.services, BASE + "images/service-carpentry.jpg"],
   ["designs.html", T.designs, BASE + "images/projects/treehouse-loft-1.jpg"],
+  ["journal.html", T.journal, BASE + "images/home-feature.jpg"],
   ["contact.html", T.contact, BASE + "images/showroom.jpg"]
 ];
 
@@ -87,9 +102,11 @@ const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const hasGSAP = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
 if (hasGSAP && !reduce) document.documentElement.classList.add("js");
 
+const WA_ICON = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>`;
+
 /* ---------- Shell: header, menu, footer, overlays ---------- */
 (function shell() {
-  const isActive = (f) => f.replace(/\.html$/, "") === page;
+  const isActive = (f) => f.replace(/\.html$/, "") === page || (f === "journal.html" && page.startsWith("journal-"));
 
   document.body.insertAdjacentHTML("afterbegin", `
     <div class="loader" aria-hidden="true">
@@ -108,6 +125,7 @@ if (hasGSAP && !reduce) document.documentElement.classList.add("js");
     <header class="site-head">
       <a href="index.html" class="logo" aria-label="${T.homeAria}">${logoSVG()}</a>
       <div class="head-r">
+        <a class="head-wa" href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(T.waGeneral)}" target="_blank" rel="noopener" aria-label="${T.waAria}">${WA_ICON}<span>${T.waUs}</span></a>
         <a class="lang-sw" href="#" lang="${LANG === "zh" ? "en" : "zh"}" aria-label="${T.switchLabel}">${T.switchTo}</a>
         <button class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="t"><b>${T.menu}</b><b>${T.close}</b></span><span class="bars"></span></button>
       </div>
@@ -144,12 +162,7 @@ if (hasGSAP && !reduce) document.documentElement.classList.add("js");
   document.body.insertAdjacentHTML("beforeend", socialsHTML("socials social-rail"));
   $$(".hero-min").forEach((h) => h.insertAdjacentHTML("beforeend", socialsHTML("socials socials-mobile")));
 
-  const wa = document.createElement("a");
-  wa.className = "wa";
-  wa.href = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(T.waGeneral)}`;
-  wa.setAttribute("aria-label", T.waAria);
-  wa.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>`;
-  document.body.appendChild(wa);
+
 
   $$("[data-logo]").forEach((el) => {
     const o = el.dataset.logo;
@@ -158,7 +171,7 @@ if (hasGSAP && !reduce) document.documentElement.classList.add("js");
 
   $$("[data-wa]").forEach((el) => { el.href = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(T.waAlan)}`; el.target = "_blank"; el.rel = "noopener"; });
   $$(".lang-sw").forEach((a) => {
-    const file = location.pathname.split("/").pop() || "index.html";
+    const file = document.body.dataset.alt || location.pathname.split("/").pop() || "index.html";
     a.href = (LANG === "zh" ? "../" : "zh/") + file + location.search + location.hash;
   });
   $$("[data-maps]").forEach((el) => { el.href = SITE.maps; el.target = "_blank"; el.rel = "noopener"; });
@@ -174,6 +187,106 @@ if (hasGSAP && !reduce) document.documentElement.classList.add("js");
 
 /* ---------- Smooth scroll ---------- */
 let lenis = null;
+/* ---------- Ask AEVA: AI chat assistant (answers come from /api/chat) ---------- */
+(function chat() {
+  const C = T.chat, KEY = "aeva-chat-" + LANG;
+  const store = { get() { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } },
+                  set(v) { try { sessionStorage.setItem(KEY, JSON.stringify(v.slice(-30))); } catch {} } };
+  let msgs = store.get(), busy = false;
+  const waHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(T.waGeneral)}`;
+  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.3A7.5 7.5 0 1 1 20 12.5z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01" stroke-width="2.2"/></svg>';
+
+  document.body.insertAdjacentHTML("beforeend", `
+    <button class="ask-btn" type="button" aria-haspopup="dialog" aria-controls="ask" aria-expanded="false" aria-label="${C.open}">${icon}<span class="ask-tip">${C.open}</span></button>
+    <section class="ask" id="ask" role="dialog" aria-label="${C.title}" aria-hidden="true">
+      <header class="ask-head">
+        <div><h2>${C.title}</h2><span class="label">${C.sub}</span></div>
+        <div class="ask-tools">
+          <button type="button" class="ask-reset">${C.reset}</button>
+          <button type="button" class="ask-x" aria-label="${C.close}"><span></span></button>
+        </div>
+      </header>
+      <div class="ask-log" data-lenis-prevent aria-live="polite"></div>
+      <div class="ask-chips"></div>
+      <form class="ask-form">
+        <textarea rows="1" maxlength="1500" placeholder="${C.ph}" aria-label="${C.ph}"></textarea>
+        <button type="submit" aria-label="${C.send}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <div class="ask-foot"><span>${C.note}</span><a href="${waHref}" target="_blank" rel="noopener">${C.wa}</a></div>
+    </section>`);
+
+  const btn = $(".ask-btn"), box = $("#ask"), log = $(".ask-log", box), chips = $(".ask-chips", box),
+        form = $(".ask-form", box), ta = $("textarea", form);
+
+  const escH = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (t) => {
+    let h = escH(t)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(https?:\/\/[^\s<]+[^\s<.,)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])((?:www\.)?aeva\.sg\/[\w./-]*\w)/g, (m, a, u) => `${a}<a href="https://${u.replace(/^www\./, "")}">${u}</a>`)
+      .replace(/\+65\s?8040\s?5577/g, `<a href="${waHref}" target="_blank" rel="noopener">+65 8040 5577</a>`)
+      .replace(/inquiries@aeva\.sg/g, '<a href="mailto:inquiries@aeva.sg">inquiries@aeva.sg</a>');
+    return h.split(/\n{2,}/).map((p) => {
+      const lines = p.split("\n");
+      if (lines.every((l) => /^\s*([-•*]|\d+[.)])\s+/.test(l)))
+        return "<ul>" + lines.map((l) => `<li>${l.replace(/^\s*([-•*]|\d+[.)])\s+/, "")}</li>`).join("") + "</ul>";
+      return `<p>${lines.join("<br>")}</p>`;
+    }).join("");
+  };
+  const bubble = (role, text, extra = "") => {
+    log.insertAdjacentHTML("beforeend", `<div class="msg ${role} ${extra}">${role === "user" ? `<p>${escH(text).replace(/\n/g, "<br>")}</p>` : fmt(text)}</div>`);
+    log.scrollTop = log.scrollHeight;
+  };
+  const render = () => {
+    log.innerHTML = "";
+    bubble("bot", C.hello);
+    msgs.forEach((m) => bubble(m.role === "user" ? "user" : "bot", m.content));
+    chips.innerHTML = msgs.length ? "" : C.chips.map((c) => `<button type="button">${escH(c)}</button>`).join("");
+  };
+
+  const setOpen = (on) => {
+    box.classList.toggle("open", on);
+    document.documentElement.classList.toggle("ask-on", on);
+    box.setAttribute("aria-hidden", String(!on));
+    btn.setAttribute("aria-expanded", String(on));
+    if (on) { render(); if (fine) setTimeout(() => ta.focus(), 250); lenis && matchMedia("(max-width:600px)").matches && lenis.stop(); }
+    else { lenis && lenis.start(); btn.focus({ preventScroll: true }); }
+  };
+
+  async function send(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    busy = true; form.classList.add("busy");
+    chips.innerHTML = "";
+    msgs.push({ role: "user", content: text }); store.set(msgs);
+    bubble("user", text);
+    log.insertAdjacentHTML("beforeend", '<div class="msg bot typing"><i></i><i></i><i></i></div>');
+    log.scrollTop = log.scrollHeight;
+    let reply = "", failed = false;
+    try {
+      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messages: msgs, lang: LANG, page: location.pathname }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.reply) reply = d.reply;
+      else { failed = true; reply = r.status === 429 ? C.busy : C.err; }
+    } catch { failed = true; reply = C.err; }
+    $(".typing", log) && $(".typing", log).remove();
+    if (failed) { msgs.pop(); store.set(msgs); bubble("bot", reply, "err"); }
+    else { msgs.push({ role: "assistant", content: reply }); store.set(msgs); bubble("bot", reply); }
+    busy = false; form.classList.remove("busy");
+  }
+
+  btn.addEventListener("click", () => setOpen(!box.classList.contains("open")));
+  $(".ask-x", box).addEventListener("click", () => setOpen(false));
+  $(".ask-reset", box).addEventListener("click", () => { msgs = []; store.set(msgs); render(); ta.focus(); });
+  chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) send(b.textContent); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); const v = ta.value; ta.value = ""; ta.style.height = ""; send(v); });
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && box.classList.contains("open")) setOpen(false); });
+})();
+
+
 if (!reduce && typeof Lenis !== "undefined") {
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95 });
   if (hasGSAP) {
@@ -430,13 +543,13 @@ function animate() {
     sessionStorage.setItem("aeva-seen", "1");
     if (lenis) lenis.stop();
     const n = $(".n", loader), fill = $(".fill", loader), c = { v: 0 };
-    gsap.set(".site-head, .social-rail, .wa", { opacity: 0 });
+    gsap.set(".site-head, .social-rail, .ask-btn", { opacity: 0 });
     gsap.timeline()
       .from(".ld", { opacity: 0, y: 8, duration: 0.9, ease: "power2.out" }, 0)
       .to(c, { v: 100, duration: 2.6, ease: "power1.inOut", onUpdate: () => { n.textContent = Math.round(c.v); fill.style.strokeDashoffset = 1 - c.v / 100; } }, 0.3)
       .to(".ld", { opacity: 0, y: -6, duration: 0.9, ease: "power2.in" }, 3.1)
       .to(loader, { opacity: 0, duration: 2.4, ease: "power2.inOut", onComplete: () => { loader.style.display = "none"; if (lenis) lenis.start(); } }, 3.6)
-      .to(".site-head, .social-rail, .wa", { opacity: 1, duration: 1.6 }, 5.6)
+      .to(".site-head, .social-rail, .ask-btn", { opacity: 1, duration: 1.6 }, 5.6)
       .add(() => playHero(1.4), 3.6);
   }
 

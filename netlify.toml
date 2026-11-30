@@ -1,0 +1,19 @@
+# AEVA.sg build settings for Netlify
+[build]
+  publish = "."
+  # Turns the Markdown articles in journal/ into Journal pages on every deploy
+  command = "python3 tools/build_journal.py"
+
+[functions]
+  directory = "netlify/functions"
+
+# Keep the source folders out of search results
+[[headers]]
+  for = "/journal/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/tools/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
