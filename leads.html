@@ -15,7 +15,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:300 15px/1.6 Jost,system-ui,sans-serif;min-height:100vh}
 a{color:var(--gold)}
-header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;padding:40px var(--pad) 26px;border-bottom:1px solid var(--line)}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;padding:30px var(--pad) 26px;border-bottom:1px solid var(--line)}
 h1{font:300 clamp(2.2rem,5vw,3.4rem)/1 "Cormorant Garamond",Georgia,serif;color:var(--cream)}
 h1 em{color:var(--gold)}
 .label{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
@@ -49,9 +49,19 @@ main{padding:20px var(--pad) 60px}
 .del{margin-top:18px;font-size:.62rem;height:34px;color:#e0a57a}
 @media(max-width:820px){.row{grid-template-columns:1fr 28px}.row .e,.row .w,.row .c,.row .d{display:none}.row .n small{display:block;font-size:.78rem;color:var(--muted)}}
 @media(min-width:821px){.row .n small{display:none}}
+.admin-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px var(--pad);border-bottom:1px solid var(--line)}
+.admin-logo svg{height:22px;width:auto;display:block}
+.admin-links{display:flex;gap:22px;flex-wrap:wrap}
+.admin-links a{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.admin-links a:hover,.admin-links a[aria-current]{color:var(--cream);border-bottom-color:var(--gold)}
+@media(max-width:520px){.admin-links{gap:14px}.admin-links a:last-child{display:none}}
 </style>
 </head>
 <body>
+<nav class="admin-bar">
+  <a href="/" class="admin-logo" aria-label="AEVA home"><svg viewBox="0 0 400 78" fill="none" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2c789"/><stop offset=".5" stop-color="#b8955a"/><stop offset="1" stop-color="#7f6230"/></linearGradient></defs><g stroke-width="6"><polyline points="12,72 46,6 80,72" stroke="url(#ag)"/><line x1="124" y1="9" x2="178" y2="9" stroke="#ebe2d5"/><line x1="128" y1="39" x2="174" y2="39" stroke="#ebe2d5"/><line x1="124" y1="69" x2="178" y2="69" stroke="#ebe2d5"/><polyline points="222,6 256,72 290,6" stroke="#ebe2d5"/><polyline points="320,72 354,6 388,72" stroke="url(#ag)"/></g></svg></a>
+  <div class="admin-links"><a href="/leads" aria-current="page">Leads</a><a href="/stats">Stats</a><a href="/">Back to website</a></div>
+</nav>
 <header>
   <div><span class="label">AEVA · Aurora chat</span><h1>Customer <em>leads</em></h1></div>
   <div class="tools" hidden id="tools">
