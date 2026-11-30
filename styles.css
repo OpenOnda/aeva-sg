@@ -676,3 +676,11 @@ html[lang^="zh"] .head-wa{letter-spacing:.1em}
 .ask-lead > *{flex-shrink:0}
 .ask-lead .btn{height:50px;min-height:50px;width:100%;margin-top:auto;position:sticky;bottom:0;box-shadow:0 -14px 18px -6px var(--bg2)}
 .ask-lead.busy .btn{opacity:.5;pointer-events:none}
+.ask-phone{display:flex;flex-direction:column;gap:6px}
+.ask-phone > span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.ask-phone > span em{font-style:normal;letter-spacing:.1em;text-transform:none;opacity:.8}
+.ask-phone > div{display:grid;grid-template-columns:128px 1fr;gap:8px}
+.ask-phone .cc{position:relative;display:block}
+.ask-phone .cc .pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--cream);font-size:16px;pointer-events:none}
+.ask-phone .cc input{padding-left:26px!important;width:100%}
+.ask-phone input{min-width:0}

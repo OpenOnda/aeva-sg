@@ -23,9 +23,9 @@ const T = {
           human: "Of course. Tap below to WhatsApp our team, a real person will reply you there.", waBtn: "WhatsApp our team",
           waHuman: "Hi AEVA, I was chatting with Aurora on your website and I'd like to speak with someone.",
           intro: "Before we start, please tell us a little about you, so our team can follow up if you need them.",
-          fName: "Name", fEmail: "Email", fWa: "WhatsApp number", optional: "optional",
+          fName: "Name", fEmail: "Email", fWa: "WhatsApp number", optional: "optional", fCc: "Country code", fPhone: "Phone number",
           consent: "I agree to AEVA keeping this chat and contacting me about my enquiry.",
-          start: "Start chat", fErr: "Please check your name and email.", fWaErr: "Please check your WhatsApp number.",
+          start: "Start chat", fErr: "Please check your name and email.", fWaErr: "Please add your country code and phone number.",
           fFail: "Sorry, something went wrong. Please try again, or WhatsApp us at +65 8040 5577.",
           helloName: "Hi {n}, I'm Aurora from AEVA Customer Care. Ask me anything about our carpentry, kids' rooms, renovation timelines or the showroom." } },
   zh: { home: "首页", about: "关于我们", services: "服务", designs: "设计", contact: "联系我们",
@@ -45,9 +45,9 @@ const T = {
           human: "没问题。点击下方按钮 WhatsApp 我们的团队，会有真人为你服务。", waBtn: "WhatsApp 联系团队",
           waHuman: "你好 AEVA，我刚在网站上和 Aurora 聊天，想和你们的团队沟通。",
           intro: "开始之前，请留下你的基本资料，方便我们的团队在需要时跟进。",
-          fName: "姓名", fEmail: "电邮", fWa: "WhatsApp 号码", optional: "选填",
+          fName: "姓名", fEmail: "电邮", fWa: "WhatsApp 号码", optional: "选填", fCc: "国家代码", fPhone: "电话号码",
           consent: "我同意 AEVA 保存此对话，并就我的咨询与我联系。",
-          start: "开始对话", fErr: "请检查你的姓名和电邮。", fWaErr: "请检查你的 WhatsApp 号码。",
+          start: "开始对话", fErr: "请检查你的姓名和电邮。", fWaErr: "请填写国家代码和电话号码。",
           fFail: "抱歉，出了点问题。请再试一次，或 WhatsApp +65 8040 5577 联系我们。",
           helloName: "你好 {n}，我是 AEVA 客户服务的 Aurora。关于定制木工、儿童房、装修工期或展厅，都可以问我。" } }
 }[LANG];
@@ -258,7 +258,9 @@ let lenis = null;
         <p>${C.intro}</p>
         <label><span>${C.fName}</span><input name="name" autocomplete="name" maxlength="80" required></label>
         <label><span>${C.fEmail}</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
-        <label><span>${C.fWa} <em>(${C.optional})</em></span><input name="whatsapp" type="tel" autocomplete="tel" maxlength="30" placeholder="+65"></label>
+        <div class="ask-phone"><span>${C.fWa} <em>(${C.optional})</em></span>
+          <div><label class="cc"><span class="pre">+</span><input name="cc" inputmode="numeric" autocomplete="tel-country-code" maxlength="4" placeholder="${C.fCc}" aria-label="${C.fCc}"></label>
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="${C.fPhone}" aria-label="${C.fPhone}"></div></div>
         <label class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="ask-consent"><input type="checkbox" name="consent" required><span>${C.consent}</span></label>
         <p class="ask-lead-err" role="alert"></p>
@@ -348,7 +350,9 @@ let lenis = null;
   lf.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(lf));
-    const wa = (d.whatsapp || "").trim();
+    const cc = (d.cc || "").replace(/\D/g, ""), ph = (d.phone || "").replace(/[^\d\s-]/g, "").trim();
+    const wa = cc || ph ? `+${cc} ${ph}`.trim() : "";
+    if ((cc || ph) && (!/^\d{1,4}$/.test(cc) || ph.replace(/\D/g, "").length < 5)) { lerr.textContent = C.fWaErr; return; }
     if ((d.name || "").trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || "").trim())) { lerr.textContent = C.fErr; return; }
     if (wa && !/^[+\d][\d\s()-]{6,}$/.test(wa)) { lerr.textContent = C.fWaErr; return; }
     if (!d.consent) { lerr.textContent = C.consent; return; }
