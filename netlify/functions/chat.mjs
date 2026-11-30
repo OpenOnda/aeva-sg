@@ -85,7 +85,7 @@ export default async (req, context) => {
   }
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!okOrigin) return json({ error: "origin" }, 403);
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = (process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!key) return json({ error: "not_configured" }, 503, origin);
 
   const ip = context?.ip || req.headers.get("x-nf-client-connection-ip") || "anon";
