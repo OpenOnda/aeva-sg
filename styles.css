@@ -658,14 +658,14 @@ html[lang^="zh"] .head-wa{letter-spacing:.1em}
 .msg .msg-wa:hover{background:var(--gold)}
 .msg p+.msg-wa,.msg ul+.msg-wa{margin-top:12px}
 /* Aurora: details form before the chat */
-.ask-lead{display:none;flex:1;overflow-y:auto;padding:22px 20px 18px;flex-direction:column;gap:14px}
+.ask-lead{display:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 16px;flex-direction:column;gap:12px}
 .ask.need-lead .ask-lead{display:flex}
 .ask.need-lead .ask-log,.ask.need-lead .ask-chips,.ask.need-lead .ask-form{display:none}
 .ask-lead > p:first-child{font-size:.95rem;line-height:1.6;color:var(--text);margin-bottom:4px}
 .ask-lead label{display:flex;flex-direction:column;gap:6px}
 .ask-lead label > span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .ask-lead label em{font-style:normal;letter-spacing:.1em;text-transform:none;opacity:.8}
-.ask-lead input:not([type=checkbox]){height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--cream);font:inherit;font-size:16px;padding:0 14px;outline:0;transition:border-color .3s}
+.ask-lead input:not([type=checkbox]){height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--cream);font:inherit;font-size:16px;padding:0 14px;outline:0;transition:border-color .3s}
 .ask-lead input:not([type=checkbox]):focus{border-color:rgba(184,149,90,.7)}
 .ask-lead input::placeholder{color:var(--muted)}
 .ask-lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -673,5 +673,6 @@ html[lang^="zh"] .head-wa{letter-spacing:.1em}
 .ask-lead .ask-consent input{margin-top:3px;accent-color:#b8955a;width:16px;height:16px;flex:none}
 .ask-lead .ask-consent span{font-size:.8rem;letter-spacing:0;text-transform:none;color:var(--text)}
 .ask-lead-err{min-height:1.2em;font-size:.8rem;color:#e0a57a}
-.ask-lead .btn{height:50px;width:100%;margin-top:auto}
+.ask-lead > *{flex-shrink:0}
+.ask-lead .btn{height:50px;min-height:50px;width:100%;margin-top:auto;position:sticky;bottom:0;box-shadow:0 -14px 18px -6px var(--bg2)}
 .ask-lead.busy .btn{opacity:.5;pointer-events:none}
