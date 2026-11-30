@@ -1,4 +1,4 @@
-// Private list of chat leads for aeva.sg/leads. Opened with the private link aeva.sg/leads#key=... ; the key is the LEADS_KEY environment variable in Netlify.
+// List of chat leads for aeva.sg/leads. Open while LEADS_KEY is not set in Netlify; once it is set, the page needs aeva.sg/leads#key=<LEADS_KEY>.
 import { getStore } from "@netlify/blobs";
 import { timingSafeEqual, createHash } from "node:crypto";
 
@@ -7,13 +7,13 @@ const fails = new Map();
 const same = (a, b) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 
 export default async (req, context) => {
+  // No LEADS_KEY set in Netlify = the page is open (no key needed). Add LEADS_KEY to lock it.
   const pw = (process.env.LEADS_KEY || "").trim();
-  if (!pw) return json({ error: "not_configured" }, 503);
   const ip = context?.ip || "anon", now = Date.now();
   const f = (fails.get(ip) || []).filter((t) => now - t < 15 * 60e3);
   if (f.length >= 8) return json({ error: "locked" }, 429);
   const given = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!given || !same(given, pw)) { f.push(now); fails.set(ip, f); return json({ error: "auth" }, 401); }
+  if (pw && (!given || !same(given, pw))) { f.push(now); fails.set(ip, f); return json({ error: "auth" }, 401); }
 
   const store = getStore({ name: "leads", consistency: "strong" });
   const url = new URL(req.url);

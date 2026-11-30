@@ -86,12 +86,11 @@ main{padding:20px var(--pad) 60px}
   }
 
   async function load() {
-    if (!key) return gate("Open this page with your private leads link, or paste the key below.");
     app.innerHTML = '<p class="empty">Loading...</p>';
     let r;
-    try { r = await fetch("/api/leads", { headers: { authorization: "Bearer " + key }, cache: "no-store" }); }
+    try { r = await fetch("/api/leads", { headers: key ? { authorization: "Bearer " + key } : {}, cache: "no-store" }); }
     catch { app.innerHTML = '<p class="empty">Could not connect. Check your internet and refresh.</p>'; return; }
-    if (r.status === 401) { put(""); return gate("That key didn't work. Use your private leads link, or paste the key below."); }
+    if (r.status === 401) { const had = !!key; put(""); key = ""; return gate(had ? "That key didn't work. Use your private leads link, or paste the key below." : "This page is locked. Open it with your private leads link, or paste the key below."); }
     if (r.status === 429) { app.innerHTML = '<p class="empty">Too many wrong tries. Please wait 15 minutes.</p>'; return; }
     if (r.status === 503) { app.innerHTML = '<p class="empty">The leads page isn\'t switched on yet. Add LEADS_KEY in Netlify, then redeploy.</p>'; return; }
     if (!r.ok) { app.innerHTML = '<p class="empty">Something went wrong. Please refresh.</p>'; return; }
@@ -125,7 +124,7 @@ main{padding:20px var(--pad) 60px}
     const lead = e.target.closest(".lead"); if (!lead) return;
     if (e.target.closest(".del")) {
       if (!confirm("Delete this lead and its chat? This can't be undone.")) return;
-      const r = await fetch("/api/leads?id=" + encodeURIComponent(lead.dataset.id), { method: "DELETE", headers: { authorization: "Bearer " + key } });
+      const r = await fetch("/api/leads?id=" + encodeURIComponent(lead.dataset.id), { method: "DELETE", headers: key ? { authorization: "Bearer " + key } : {} });
       if (r.ok) { leads = leads.filter((l) => l.id !== lead.dataset.id); draw(); }
       return;
     }
