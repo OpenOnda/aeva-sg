@@ -259,8 +259,8 @@ let lenis = null;
         <label><span>${C.fName}</span><input name="name" autocomplete="name" maxlength="80" required></label>
         <label><span>${C.fEmail}</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
         <div class="ask-phone"><span>${C.fWa} <em>(${C.optional})</em></span>
-          <div><label class="cc"><span class="pre">+</span><input name="cc" inputmode="numeric" autocomplete="tel-country-code" maxlength="4" placeholder="${C.fCc}" aria-label="${C.fCc}"></label>
-          <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="${C.fPhone}" aria-label="${C.fPhone}"></div></div>
+          <div><label class="cc"><small>${C.fCc}</small><span class="box"><span class="pre">+</span><input name="cc" inputmode="numeric" autocomplete="tel-country-code" maxlength="4" placeholder="65"></span></label>
+          <label class="phn"><small>${C.fPhone}</small><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="9123 4567"></label></div></div>
         <label class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="ask-consent"><input type="checkbox" name="consent" required><span>${C.consent}</span></label>
         <p class="ask-lead-err" role="alert"></p>

@@ -679,8 +679,11 @@ html[lang^="zh"] .head-wa{letter-spacing:.1em}
 .ask-phone{display:flex;flex-direction:column;gap:6px}
 .ask-phone > span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .ask-phone > span em{font-style:normal;letter-spacing:.1em;text-transform:none;opacity:.8}
-.ask-phone > div{display:grid;grid-template-columns:128px 1fr;gap:8px}
-.ask-phone .cc{position:relative;display:block}
-.ask-phone .cc .pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--cream);font-size:16px;pointer-events:none}
-.ask-phone .cc input{padding-left:26px!important;width:100%}
+.ask-phone > div{display:grid;grid-template-columns:118px 1fr;gap:8px}
+.ask-phone label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ask-phone small{font-size:.72rem;color:var(--muted);letter-spacing:.02em}
+.ask-phone .box{position:relative;display:block}
+.ask-phone .pre{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--cream);font-size:16px;pointer-events:none}
+.ask-phone .cc input{padding-left:28px!important;width:100%}
+.ask-phone .phn input{width:100%}
 .ask-phone input{min-width:0}
