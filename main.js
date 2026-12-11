@@ -201,6 +201,18 @@ const WA_ICON = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 
   });
 })();
 
+/* ---------- Meta Pixel (requested by AEVA for Facebook / Instagram ads) ---------- */
+const META_PIXEL_ID = "1476987827191033";
+(function metaPixel() {
+  if (!/^(www\.)?aeva\.sg$/.test(location.hostname) || window.fbq) return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq("init", META_PIXEL_ID);
+  fbq("track", "PageView");
+})();
+const metaEvent = (name) => { try { window.fbq && fbq("track", name); } catch {} };
+
 /* ---------- In-house visitor stats (no cookies, no third parties). Results at aeva.sg/stats ---------- */
 const track = (() => {
   const live = /^(www\.)?aeva\.sg$|\.netlify\.app$/.test(location.hostname);
@@ -225,7 +237,7 @@ const track = (() => {
     }
   } catch {}
   send("view", { entry, ref, utm });
-  document.addEventListener("click", (e) => { const a = e.target.closest('a[href*="wa.me/"]'); if (a) send("wa"); }, true);
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href*="wa.me/"]'); if (a) { send("wa"); metaEvent("Contact"); } }, true);
   return send;
 })();
 
@@ -362,7 +374,7 @@ let lenis = null;
         body: JSON.stringify({ name: d.name, email: d.email, whatsapp: wa, website: d.website, consent: true, lang: LANG, page: location.pathname }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.id) throw new Error(j.error || "fail");
-      lead = { id: j.id, name: d.name.trim() }; leadStore.set(lead); track("lead");
+      lead = { id: j.id, name: d.name.trim() }; leadStore.set(lead); track("lead"); metaEvent("Lead");
       msgs = []; store.set(msgs); render(); ta.focus();
     } catch (err) { lerr.textContent = /name|email/.test(err.message) ? C.fErr : err.message === "whatsapp" ? C.fWaErr : C.fFail; }
     lf.classList.remove("busy");
